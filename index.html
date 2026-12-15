@@ -83,8 +83,9 @@
 
   .cats { display: flex; gap: 8px; flex-wrap: wrap; }
   .cat-btn { font: inherit; font-weight: 600; font-size: .9rem; border: 2px solid transparent; background: color-mix(in srgb, var(--c) 45%, #fff); color: var(--ink); padding: 8px 14px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: transform .12s; }
-  .cat-btn::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px rgba(52,48,45,.25); }
+  .cat-btn::before { content: ""; box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; background: transparent; border: 2px solid rgba(52,48,45,.5); transition: background .15s, border-color .15s; }
   .cat-btn[aria-checked="true"] { border-color: var(--ink); background: var(--c); }
+  .cat-btn[aria-checked="true"]::before { background: var(--ink); border-color: var(--ink); }
   .cat-btn:active { transform: scale(.97); }
 
   .minor-row { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, #B2C9AB 32%, #fff); border: 1px solid color-mix(in srgb, #B2C9AB 60%, #fff); }
