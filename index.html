@@ -87,6 +87,14 @@
   .cat-btn[aria-checked="true"] { border-color: var(--ink); background: var(--c); }
   .cat-btn:active { transform: scale(.97); }
 
+  .minor-row { display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 12px 14px; border-radius: 16px; background: color-mix(in srgb, #B2C9AB 32%, #fff); border: 1px solid color-mix(in srgb, #B2C9AB 60%, #fff); }
+  .minor-row[hidden] { display: none; }
+  .minor-title { font-weight: 600; font-size: .92rem; }
+  .minor-row .hint { margin: 0; }
+  .switch { flex: none; width: 46px; height: 26px; border-radius: 999px; border: 0; padding: 3px; background: #cfc6b8; cursor: pointer; transition: background .2s; display: flex; align-items: center; }
+  .switch .knob { width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+  .switch[aria-checked="true"] { background: #6f8f67; }
+  .switch[aria-checked="true"] .knob { transform: translateX(20px); }
   .hint { font-size: .8rem; color: var(--ink-soft); margin: 6px 2px 0; }
   .actions { display: flex; gap: 10px; margin-top: 20px; }
   .btn { font: inherit; font-weight: 700; border: 0; border-radius: 14px; padding: 12px 20px; cursor: pointer; transition: filter .15s, transform .1s; }
@@ -101,6 +109,7 @@
   .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
   .pill { font: inherit; font-weight: 600; font-size: .9rem; border: 1.5px solid var(--line); background: rgba(251,248,242,.6); color: var(--ink); padding: 8px 15px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; }
   .pill .n { font-weight: 500; color: var(--ink-soft); }
+  a.pill { text-decoration: none; }
   .pill[aria-pressed="true"] { background: var(--paper); border-color: var(--ink); }
   .pill[data-cat]::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
 
@@ -158,7 +167,6 @@
   dialog p { margin: 0 0 6px; color: var(--ink-soft); font-size: .92rem; }
 
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
-a.pill { text-decoration: none; }
 </style>
 </head>
 <body>
@@ -172,7 +180,7 @@ a.pill { text-decoration: none; }
       <p class="summary" id="summary"></p>
     </div>
     <div class="head-tools">
-      <a class="pill" href="library.html">Library</a>
+      <a class="pill" href="library.html">Reading</a>
       <span class="status" id="status" data-state="demo" role="status"><i></i><span id="statusText">Demo mode</span></span>
       <button class="icon-btn" id="openSettings" aria-label="Connection settings" title="Connection settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -192,6 +200,11 @@ a.pill { text-decoration: none; }
         <button type="button" role="radio" class="cat-btn" data-cat="Work" style="--c:#B2C9AB" aria-checked="true">Work</button>
         <button type="button" role="radio" class="cat-btn" data-cat="Personal" style="--c:#B0A8B3" aria-checked="false">Personal</button>
         <button type="button" role="radio" class="cat-btn" data-cat="Masters" style="--c:#DFB368" aria-checked="false">Masters</button>
+      </div>
+
+      <div class="minor-row" id="minorRow">
+        <button type="button" class="switch" id="minorSwitch" role="switch" aria-checked="false" aria-labelledby="minorTitle"><span class="knob"></span></button>
+        <div class="minor-title" id="minorTitle">Minor task</div>
       </div>
 
       <label for="due">Due date</label>
@@ -261,7 +274,7 @@ a.pill { text-decoration: none; }
   let cfg = { url: "", token: "" };
   try { cfg = Object.assign(cfg, JSON.parse(store.get(CFG_KEY) || "{}")); } catch (e) {}
 
-  const state = { tasks: [], filter: "All", formCat: "Work", editingId: null, inflight: 0, lastError: false };
+  const state = { tasks: [], filter: "All", formCat: "Work", formMinor: false, editingId: null, inflight: 0, lastError: false };
 
   /* ---------- API (Apps Script or demo) ---------- */
   async function api(action, payload) {
@@ -303,13 +316,13 @@ a.pill { text-decoration: none; }
     switch (action) {
       case "list": return { ok: true, tasks };
       case "create":
-        t = { id: "demo" + Date.now(), title: p.title, category: p.category, due: p.due || "", notes: p.notes || "", status: "open", eventId: p.due ? "demo" : "", createdAt: new Date().toISOString(), completedAt: "" };
+        t = { id: "demo" + Date.now(), title: p.title, category: p.category, due: p.due || "", notes: p.notes || "", minor: !!p.minor, status: "open", eventId: p.due ? "demo" : "", createdAt: new Date().toISOString(), completedAt: "" };
         tasks.push(t); save(); return { ok: true, task: t };
       case "update":
-        t = find(); Object.assign(t, { title: p.title, category: p.category, due: p.due || "", notes: p.notes || "" });
+        t = find(); Object.assign(t, { title: p.title, category: p.category, minor: !!p.minor, due: p.due || "", notes: p.notes || "" });
         t.eventId = (t.status === "open" && t.due) ? "demo" : ""; save(); return { ok: true, task: t };
       case "complete":
-        t = find(); t.status = "done"; t.eventId = ""; t.completedAt = new Date().toISOString(); save(); return { ok: true, task: t };
+        t = find(); t.status = "done"; if (t.category === "Personal") t.eventId = ""; t.completedAt = new Date().toISOString(); save(); return { ok: true, task: t };
       case "reopen":
         t = find(); t.status = "open"; t.completedAt = ""; t.eventId = t.due ? "demo" : ""; save(); return { ok: true, task: t };
       case "delete":
@@ -382,7 +395,7 @@ a.pill { text-decoration: none; }
     const info = dueInfo(t.due);
     const done = t.status === "done";
     const meta = [];
-    meta.push("<span>" + esc(t.category) + "</span>");
+    meta.push("<span>" + esc(t.category) + (t.minor ? " · Minor" : "") + "</span>");
     if (info) meta.push('<span class="' + (!done && info.diff < 0 ? "late" : "") + '">' + esc(info.label) + "</span>");
     if (t.eventId && !done) meta.push('<span class="cal">' + ICON.cal + "On your calendar</span>");
     return '<article class="task' + (done ? " done" : "") + (t.pending ? " pending" : "") + '" data-id="' + esc(t.id) + '" data-cat="' + esc(t.category) + '">' +
@@ -426,13 +439,19 @@ a.pill { text-decoration: none; }
   }
 
   /* ---------- form ---------- */
+  function setMinor(on) {
+    state.formMinor = !!on;
+    $("#minorSwitch").setAttribute("aria-checked", String(state.formMinor));
+  }
   function setFormCat(cat) {
     state.formCat = cat;
+    $("#minorRow").hidden = cat !== "Work";
+    if (cat !== "Work") setMinor(false);
     document.querySelectorAll("#cats .cat-btn").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.cat === cat)));
   }
   function resetForm() {
     state.editingId = null;
-    $("#form").reset(); setFormCat("Work");
+    $("#form").reset(); setMinor(false); setFormCat("Work");
     $("#formTitle").textContent = "Add a task";
     $("#submitBtn").textContent = "Add task";
     $("#cancelEdit").hidden = true;
@@ -443,6 +462,7 @@ a.pill { text-decoration: none; }
     state.editingId = id;
     $("#title").value = t.title; $("#due").value = t.due || ""; $("#notes").value = t.notes || "";
     setFormCat(t.category);
+    setMinor(!!t.minor);
     $("#formTitle").textContent = "Edit task";
     $("#submitBtn").textContent = "Save changes";
     $("#cancelEdit").hidden = false;
@@ -454,7 +474,7 @@ a.pill { text-decoration: none; }
     e.preventDefault();
     const title = $("#title").value.trim();
     if (!title) { $("#title").focus(); return; }
-    const payload = { title, category: state.formCat, due: $("#due").value, notes: $("#notes").value.trim() };
+    const payload = { title, category: state.formCat, minor: state.formCat === "Work" && state.formMinor, due: $("#due").value, notes: $("#notes").value.trim() };
 
     if (state.editingId) {
       const t = state.tasks.find((x) => x.id === state.editingId);
@@ -497,7 +517,7 @@ a.pill { text-decoration: none; }
     try {
       const r = await run(finishing ? "complete" : "reopen", { id });
       Object.assign(t, r.task, { pending: false });
-      toast(finishing ? (before.eventId ? "Done. The calendar event is gone." : "Done.") : (t.eventId ? "Reopened, and the event is back." : "Reopened."));
+      toast(finishing ? (before.eventId ? (t.category === "Personal" ? "Done. The calendar event is gone." : "Done. The event now shows ✅.") : "Done.") : (t.eventId ? "Reopened, and the event shows ✔️ again." : "Reopened."));
     } catch (err) { Object.assign(t, before, { pending: false }); toast(failMsg(err), true); }
     render();
   }
@@ -525,6 +545,7 @@ a.pill { text-decoration: none; }
   /* ---------- events ---------- */
   $("#form").addEventListener("submit", submitForm);
   $("#cancelEdit").addEventListener("click", resetForm);
+  $("#minorSwitch").addEventListener("click", () => setMinor(!state.formMinor));
   $("#cats").addEventListener("click", (e) => { const b = e.target.closest(".cat-btn"); if (b) setFormCat(b.dataset.cat); });
   $("#filters").addEventListener("click", (e) => { const b = e.target.closest("[data-filter]"); if (b) { state.filter = b.dataset.filter; render(); } });
   $("#list").addEventListener("click", (e) => {
